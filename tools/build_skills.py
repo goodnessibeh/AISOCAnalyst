@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
 DIST = ROOT / "dist"
-AGENT_INSTRUCTIONS = ROOT / "agent" / "instructions.md"
+AGENT_INSTRUCTIONS = ROOT / "instructions.md"
 AGENT_PROFILE = ROOT / "agent" / "agent-profile.md"
 KNOWLEDGE_TXT = ROOT / "knowledge-sources.txt"
 EXTRAS = ROOT / "extras"
@@ -104,7 +104,7 @@ def main() -> int:
 
     # Agent-level checks
     instr = AGENT_INSTRUCTIONS.read_text(encoding="utf-8")
-    report.append(f"agent/instructions.md: {len(instr):,} / {MAX_INSTRUCTIONS:,} chars")
+    report.append(f"instructions.md: {len(instr):,} / {MAX_INSTRUCTIONS:,} chars")
     if len(instr) > MAX_INSTRUCTIONS:
         errors.append("agent instructions exceed 8,000 characters")
     profile = AGENT_PROFILE.read_text(encoding="utf-8")

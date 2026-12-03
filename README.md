@@ -15,7 +15,7 @@ It helps you:
 ## Architecture
 
 ```
-SOC L1 Analyst (main agent - agent/instructions.md, < 8,000 chars)
+SOC L1 Analyst (main agent - instructions.md, < 8,000 chars)
  │  workflow: identify → dedup → correlate → analyse → verdict → threat assessment → report/escalate
  │
  ├── soc-general-investigation      hub: log-source fingerprints, IOC extraction (script), entity map, correlation matrix, verdicts
@@ -31,21 +31,23 @@ SOC L1 Analyst (main agent - agent/instructions.md, < 8,000 chars)
 
 **Optional extra skill:** `dist/extras/knowledge-sources.zip` packages `knowledge-sources.txt` as a skill. It isn't one of the 8, because the agent is already at the limit and `log-validation-researcher` already holds the same catalogue. Use it to swap out a skill you don't need, or upload it as a personal skill in Copilot Chat (Agents → More agents → Upload skill). It is regenerated from `knowledge-sources.txt` on every build.
 
-**Instructions vs skills:** `agent/instructions.md` is the agent's main brain. You paste it into the **Instructions** box in Agent Builder; it is *not* a skill and is never zipped. The 8 skills are uploaded separately as zips, and the instructions tell the agent which skill to load for each task.
+**Instructions vs skills:** `instructions.md` is the agent's main brain. You paste it into the **Instructions** box in Agent Builder; it is *not* a skill and is never zipped. The 8 skills are uploaded separately as zips, and the instructions tell the agent which skill to load for each task.
 
 Copilot loads a skill only when the task needs it (progressive disclosure), so the agent can carry far more guidance than the 8,000-character instruction limit allows.
 
 ## Repository layout
 
 ```
+instructions.md          → the main agent - paste into Agent Builder "Instructions" (not a skill)
 agent/
-  instructions.md        → the main agent - paste into Agent Builder "Instructions" (not a skill)
   agent-profile.md       → name, description, capabilities, conversation starters
 skills/<skill-name>/
   <NAME>-SKILL.md        → skill instructions (renamed to SKILL.md inside the zip at build time)
   references/            → query libraries, playbooks, templates (loaded on demand)
   scripts/               → sandboxed helper scripts (soc-general-investigation/scripts/extract_iocs.py)
 dist/                    → ready-to-upload skill zips (built by tools/build_skills.py)
+dist/extras/             → optional knowledge-sources.zip (not one of the 8 skills)
+extras/knowledge-sources → generated skill source for knowledge-sources.txt
 tools/build_skills.py    → validates every Agent Builder limit and builds dist/*.zip
 knowledge-sources.txt    → knowledge links (4 Agent Builder URLs + deep links to export as PDF)
 ```
@@ -62,7 +64,7 @@ Prerequisites: a Microsoft 365 Copilot licence, and an admin who allows agent cr
    ```
 2. In Microsoft 365 Copilot open **Agents → Create agent → Configure**.
 3. **Name / Description**: copy from `agent/agent-profile.md`.
-4. **Instructions**: paste the full contents of `agent/instructions.md` (this is the main agent, not a skill).
+4. **Instructions**: paste the full contents of `instructions.md` (this is the main agent, not a skill).
 5. **Skills → Add**: upload each of the 8 zips in `dist/` (upload the zip, not the `.md`).
 6. **Knowledge**: add the 4 URLs in Section A of `knowledge-sources.txt`. If your tenant disables web grounding, export the Section C pages to PDF and upload them (max 20 embedded files) or point to a SharePoint library.
 7. **Capabilities**: turn on **Code interpreter** (needed for the IOC script and for parsing CSV/JSON exports).
