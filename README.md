@@ -25,7 +25,8 @@ SOC L1 Analyst (main agent - agent/instructions.md, < 8,000 chars)
  ├── kql-sentinel-specialist         KQL language: syntax, performance, tables, ASIM, detections, hunting, workbooks
  ├── crowdstrike-falcon-investigation Falcon detection triage, CQL query library, FQL filters
  ├── threat-assessment-reporting     severity scoring, deep-dive plan, report templates, escalation matrix, L1→L2 messages
- └── researcher                      catalogue of official docs + how to verify fields/syntax and cite sources
+ └── log-validation-researcher       validation queries the analyst runs to confirm their own schema (Sentinel, Defender,
+                                     Splunk, CrowdStrike, XSOAR) + official source catalogue and citations
 ```
 
 **Instructions vs skills:** `agent/instructions.md` is the agent's main brain. You paste it into the **Instructions** box in Agent Builder; it is *not* a skill and is never zipped. The 8 skills are uploaded separately as zips, and the instructions tell the agent which skill to load for each task.
@@ -87,7 +88,8 @@ Environment-specific values are written as `<PLACEHOLDERS>`, and the agent is to
 - **Splunk**: set your index and sourcetype names (`<IDX_WIN>`, `<IDX_AZURE>`, ...) in `splunk-spl-investigation`.
 - **Escalation**: replace the default matrix and SLAs in `threat-assessment-reporting/references/escalation-matrix.md` with your runbook or client contract values.
 - **Severity**: map the threat-assessment-reporting scale to your client severity definitions.
-- **Researcher**: add your internal documentation locations to the "Internal sources" section of `skills/researcher/RESEARCHER-SKILL.md`.
+- **Schema validation**: on first use with a client, ask the agent to "validate my environment". It gives you the validation queries for each tool; paste the results back and it builds an environment profile. Save that profile to the client's SharePoint knowledge so the agent adapts every query to your real tables and fields.
+- **Internal sources**: add your internal documentation locations to the "Internal sources" section of `skills/log-validation-researcher/references/source-catalogue.md`.
 - **Knowledge**: add your runbooks, VIP/asset lists, VPN egress ranges and approved admin tools (Section D of `knowledge-sources.txt`). Keep each client's data in a separate agent or library.
 
 ## Responsible use

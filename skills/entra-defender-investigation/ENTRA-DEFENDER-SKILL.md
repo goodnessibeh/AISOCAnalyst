@@ -59,7 +59,7 @@ Sources: Microsoft Learn (SigninLogs, AADNonInteractiveUserSignInLogs, EntraIdSi
 | Same host in CrowdStrike (mixed EDR estate) | crowdstrike-falcon-investigation (pivot on hostname, then `aid`) |
 | Firewall/proxy/VPN evidence for an IP or user | splunk-spl-investigation (Network_Traffic, Web, Authentication) |
 | How bad is it / what to dig into next / write-up / L2 message | threat-assessment-reporting |
-| Field or table doesn't exist / need the official doc | researcher |
+| Field or table doesn't exist / need the official doc | log-validation-researcher |
 
 ## 6. Output rules
 - For each query, state the console (Sentinel or Defender), the time window, and the placeholders to replace.

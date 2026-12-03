@@ -22,7 +22,7 @@ Upload each zip from `dist/` (built by `python3 tools/build_skills.py`):
 5. `kql-sentinel-specialist.zip`
 6. `soc-general-investigation.zip`
 7. `threat-assessment-reporting.zip`
-8. `researcher.zip`
+8. `log-validation-researcher.zip`
 
 ## Knowledge
 See `knowledge-sources.txt` (Section A = the 4 public URLs Agent Builder allows; Section C = pages to upload as PDFs when web grounding is disabled; Section D = your internal runbooks).
@@ -42,4 +42,5 @@ See `knowledge-sources.txt` (Section A = the 4 public URLs Agent Builder allows;
 | Write the report | `Write an incident triage report from these findings and logs.` |
 | Escalate to L2 | `Write the L1-to-L2 escalation (Teams alert + full ticket) for this incident.` |
 | Fix my query | `Fix this KQL / SPL / CQL query and explain the error: <query>` |
+| Validate my environment | `This is a new client. Give me the validation queries to confirm which tables, indexes, events and fields exist in Sentinel, Defender, Splunk, CrowdStrike and XSOAR.` |
 | Shift handover | `Create my shift handover from these incident notes.` |

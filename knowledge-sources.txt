@@ -1,7 +1,8 @@
 SOC L1 ANALYST AGENT - KNOWLEDGE SOURCES
 =========================================
 
-This full catalogue is also built into the "researcher" skill (skills/researcher/RESEARCHER-SKILL.md),
+This full catalogue is also built into the "log-validation-researcher" skill
+(skills/log-validation-researcher/references/source-catalogue.md),
 so the agent can cite and point to these pages even when it cannot browse them.
 
 How Copilot uses these (Microsoft Learn, "Add knowledge sources to an agent in Agent Builder"):
@@ -144,4 +145,6 @@ SECTION D - YOUR OWN INTERNAL SOURCES (highest value - add via SharePoint)
   - XSOAR custom incident field list (Settings > Objects setup > Incidents > Fields - export CLI names)
   - Splunk index / sourcetype inventory per client
   - Prior closed incident write-ups (sanitised) as examples of good reports
+  - The client's ENVIRONMENT PROFILE produced by the log-validation-researcher skill (confirmed tables, indexes,
+    field names, coverage gaps). Once it is in knowledge the agent stops asking for validation queries.
   Keep client data in client-scoped agents/libraries. Never mix clients in one knowledge base.
