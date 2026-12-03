@@ -47,6 +47,8 @@ knowledge-sources.txt    → knowledge links (4 Agent Builder URLs + deep links 
 
 ## Deploy in Microsoft 365 Copilot (Agent Builder)
 
+**Quickest path:** download `SOC-L1-Analyst-Agent-Kit.zip` from the [latest release](https://github.com/goodnessibeh/AISOCAnalyst/releases/latest), open `START-HERE.txt`, and skip step 1 below.
+
 Prerequisites: a Microsoft 365 Copilot licence, and an admin who allows agent creation and skills (skills are in preview; tenants using Information Barriers can't add skills to user-created agents).
 
 1. **Build the skill packages** (or use the prebuilt zips in `dist/`):
