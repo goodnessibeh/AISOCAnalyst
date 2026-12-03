@@ -29,6 +29,8 @@ SOC L1 Analyst (main agent - agent/instructions.md, < 8,000 chars)
                                      Splunk, CrowdStrike, XSOAR) + official source catalogue and citations
 ```
 
+**Optional extra skill:** `dist/extras/knowledge-sources.zip` packages `knowledge-sources.txt` as a skill. It isn't one of the 8, because the agent is already at the limit and `log-validation-researcher` already holds the same catalogue. Use it to swap out a skill you don't need, or upload it as a personal skill in Copilot Chat (Agents → More agents → Upload skill). It is regenerated from `knowledge-sources.txt` on every build.
+
 **Instructions vs skills:** `agent/instructions.md` is the agent's main brain. You paste it into the **Instructions** box in Agent Builder; it is *not* a skill and is never zipped. The 8 skills are uploaded separately as zips, and the instructions tell the agent which skill to load for each task.
 
 Copilot loads a skill only when the task needs it (progressive disclosure), so the agent can carry far more guidance than the 8,000-character instruction limit allows.
