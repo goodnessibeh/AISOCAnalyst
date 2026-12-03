@@ -101,3 +101,6 @@ Not affiliated with or endorsed by Microsoft, Palo Alto Networks, Splunk/Cisco o
 
 ## Contributing
 Issues and pull requests are welcome, especially new query libraries, tuning notes, and fixes for vendor schema changes. Run `python3 tools/build_skills.py --check` before opening a PR.
+
+## License
+MIT - see [LICENSE](LICENSE).
