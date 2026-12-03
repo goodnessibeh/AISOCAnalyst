@@ -1,6 +1,6 @@
 # Threat Hunting Patterns
 
-> Reference file for the kql-sentinel-specialist skill. Author: Goodness Caleb Ibeh. Loaded on demand from KQL-SKILL.md.
+> Reference file for the kql-sentinel-specialist skill. Loaded on demand from KQL-SKILL.md.
 
 ## Threat Hunting Patterns
 

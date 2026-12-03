@@ -5,8 +5,6 @@ description: Expert KQL skill for Microsoft Sentinel, Defender XDR advanced hunt
 
 # KQL Sentinel Specialist
 
-**Author:** Goodness Caleb Ibeh - [LinkedIn](https://linkedin.com/in/caleb-ibeh)
-
 This file holds the essentials. Load the reference files when the task needs depth:
 | Need | Reference file |
 |---|---|
@@ -27,6 +25,9 @@ For Entra- or Defender-specific investigation logic, use the `entra-defender-inv
 | Speed up a query | Performance rules |
 | Convert Sentinel <-> Defender | Sentinel vs Defender |
 | Build a detection / hunt | `references/detections.md`, `references/hunting.md` |
+| Dedup Sentinel incidents / parse alert entities | Sentinel incident & alert patterns |
+| Correlate two events in a time window, watchlists, TI | Correlation patterns |
+| Translate a Splunk or CrowdStrike query to KQL | SPL / CQL / KQL translation |
 
 ## 1. Sentinel vs Defender XDR advanced hunting (check first)
 | Item | Sentinel / Log Analytics | Defender XDR advanced hunting |
@@ -170,7 +171,83 @@ DeviceProcessEvents
 | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, SHA256
 ```
 
-## 7. Output rules for this skill
+## 7. Sentinel incident & alert patterns
+`SecurityIncident` and `SecurityAlert` write a **new row on every update**. Always take the latest row first: `summarize arg_max(TimeGenerated, *) by IncidentNumber` (incidents) / `by SystemAlertId` (alerts).
+
+Open incidents sharing an entity (Sentinel dedup):
+```kql
+SecurityIncident
+| where TimeGenerated > ago(14d)
+| summarize arg_max(TimeGenerated, *) by IncidentNumber
+| where Status != "Closed"
+| mv-expand AlertId = AlertIds to typeof(string)
+| join kind=inner (SecurityAlert | where TimeGenerated > ago(14d)
+    | summarize arg_max(TimeGenerated, *) by SystemAlertId
+    | project SystemAlertId, AlertName, Entities) on $left.AlertId == $right.SystemAlertId
+| mv-expand E = todynamic(Entities)
+| extend EntityType = tostring(E.Type),
+         EntityValue = coalesce(tostring(E.Address), tostring(E.HostName), tostring(E.Url), tostring(E.Value),
+                                iff(isnotempty(E.UPNSuffix), strcat(tostring(E.Name), "@", tostring(E.UPNSuffix)), tostring(E.Name)))
+| where isnotempty(EntityValue)
+| summarize Incidents = dcount(IncidentNumber), IncidentNumbers = make_set(IncidentNumber), Titles = make_set(Title) by EntityType, EntityValue
+| where Incidents > 1
+```
+Entity `Type` values: `account`, `host`, `ip`, `url`, `filehash`, `file`, `process`, `mailbox`, `mailMessage`, `cloud-application`. Entities that only contain `$ref` have no value and drop out.
+
+## 8. Correlation patterns L1 uses daily
+**Event A followed by event B within a window** (e.g., phishing click then successful sign-in):
+```kql
+let window = 30m;
+let Clicks = UrlClickEvents | where Timestamp > ago(1d) | where ActionType == "ClickAllowed" or IsClickedThrough == true
+    | project ClickTime = Timestamp, AccountUpn, Url;
+let SignIns = EntraIdSignInEvents | where Timestamp > ago(1d) | where ErrorCode == 0
+    | project SignInTime = Timestamp, AccountUpn, IPAddress, Country;
+Clicks
+| join kind=inner SignIns on AccountUpn
+| where SignInTime between (ClickTime .. (ClickTime + window))
+```
+**Watchlist enrichment** (VIPs, VPN ranges, approved admin tools):
+```kql
+let vip = _GetWatchlist('<VIPUsers>') | project SearchKey;
+SigninLogs
+| where TimeGenerated > ago(1d)
+| where UserPrincipalName in~ (vip)
+```
+**Threat-intel match** (classic table; newer workspaces use `ThreatIntelIndicators` with `ObservableValue`):
+```kql
+let ti = ThreatIntelligenceIndicator | where TimeGenerated > ago(30d) and Active == true and ExpirationDateTime > now()
+    | where isnotempty(NetworkIP) | distinct NetworkIP;
+DeviceNetworkEvents
+| where TimeGenerated > ago(1d)
+| where RemoteIP in (ti)
+```
+**IP in a CIDR range** (VPN/egress exclusions): `| where not(ipv4_is_in_any_range(IPAddress, dynamic(["<10.0.0.0/8>", "<203.0.113.0/24>"])))`.
+
+## 9. SPL / CQL / KQL translation
+| Task | Splunk SPL | CrowdStrike CQL | KQL |
+|---|---|---|---|
+| Time window | `earliest=-24h` | time picker `-24h` | `where TimeGenerated > ago(24h)` |
+| Exact match | `field=value` | `field=value` | `where field == "value"` |
+| Case-insensitive | default in search | `field=/value/i` | `=~` / `in~` |
+| Substring | `field=*x*` | `field=/x/i` | `has` (whole term) / `contains` |
+| Count by | `stats count by f` | `groupBy([f])` (output `_count`) | `summarize count() by f` |
+| Distinct count | `dc(f)` | `count(f, distinct=true)` | `dcount(f)` |
+| Collect values | `values(f)` | `collect([f])` | `make_set(f)` |
+| First / last | `earliest(_time)` / `latest(_time)` | `min(@timestamp)` / `max(@timestamp)` | `min(TimeGenerated)` / `max()` / `arg_max()` |
+| New field | `eval x=...` | `x := ...` | `extend x = ...` |
+| Regex extract | `rex field=f "(?<n>...)"` | `regex("(?<n>...)", field=f)` | `extend n = extract("(...)", 1, f)` |
+| Select columns | `table a b` | `table([a, b])` | `project a, b` |
+| Rename | `rename a as b` | `rename(field=a, as=b)` | `project-rename b = a` |
+| Sort / limit | `sort - count` / `head 10` | `sort(_count, order=desc)` / `head(10)` | `order by count_ desc` / `take 10` |
+| Time buckets | `bin _time span=1h` / `timechart` | `bucket(span=1h)` / `timeChart()` | `bin(TimeGenerated, 1h)` / `render timechart` |
+| Lookup | `lookup` | `match(file=...)` | `lookup` / `join` / `_GetWatchlist()` |
+| Conditional | `eval x=case(...)` | `case { ... }` | `case()` / `iff()` |
+When translating, keep the **same time window and entity filters** so results across tools are comparable, and say which fields were renamed.
+
+## 10. L1 query checklist (before handing a query to the analyst)
+1. Correct console (Sentinel vs Defender) and time column. 2. Time filter first, bounded window. 3. Entity filter present. 4. Dynamic fields wrapped in `tostring()`. 5. `ResultType` as string / `ErrorCode` as int. 6. `kind=` stated on every join. 7. `project` only needed columns. 8. Placeholders marked `<...>`. 9. One-line "Suspicious if" after the query.
+
+## 11. Output rules for this skill
 - Label each query `kql`, state the target console (Sentinel or Defender), the time window, and the placeholders to replace.
 - One line "Purpose" above; one line "Suspicious if" below.
 - Prefer `project` with named columns so the analyst can paste results back cleanly.
