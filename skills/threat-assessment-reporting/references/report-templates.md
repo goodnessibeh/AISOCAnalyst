@@ -45,7 +45,7 @@ Taken by L1: <searches, dedup, notifications - only what was done>
 Recommended: <numbered; mark (L2 approval) where needed>
 
 8. OPEN QUESTIONS / NEXT QUERIES
-<from threat-assessment gaps, P1 first>
+<from the Part A intelligence gaps and deep-dive plan, P1 first>
 
 9. IOCs (defanged)
 <list by type>

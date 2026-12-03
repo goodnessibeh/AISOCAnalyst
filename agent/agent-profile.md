@@ -21,8 +21,8 @@ Upload each zip from `dist/` (built by `python3 tools/build_skills.py`):
 4. `entra-defender-investigation.zip`
 5. `kql-sentinel-specialist.zip`
 6. `soc-general-investigation.zip`
-7. `threat-assessment.zip`
-8. `soc-reporting-escalation.zip`
+7. `threat-assessment-reporting.zip`
+8. `researcher.zip`
 
 ## Knowledge
 See `knowledge-sources.txt` (Section A = the 4 public URLs Agent Builder allows; Section C = pages to upload as PDFs when web grounding is disabled; Section D = your internal runbooks).

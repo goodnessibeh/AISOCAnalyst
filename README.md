@@ -24,9 +24,11 @@ SOC L1 Analyst (main agent - agent/instructions.md, < 8,000 chars)
  ├── entra-defender-investigation    Entra ID + Defender XDR playbooks, Sentinel & advanced hunting KQL libraries
  ├── kql-sentinel-specialist         KQL language: syntax, performance, tables, ASIM, detections, hunting, workbooks
  ├── crowdstrike-falcon-investigation Falcon detection triage, CQL query library, FQL filters
- ├── threat-assessment               severity scoring, attacker objective, gaps, deep-dive catalogue
- └── soc-reporting-escalation        report templates, escalation matrix, L1→L2 messages
+ ├── threat-assessment-reporting     severity scoring, deep-dive plan, report templates, escalation matrix, L1→L2 messages
+ └── researcher                      catalogue of official docs + how to verify fields/syntax and cite sources
 ```
+
+**Instructions vs skills:** `agent/instructions.md` is the agent's main brain. You paste it into the **Instructions** box in Agent Builder; it is *not* a skill and is never zipped. The 8 skills are uploaded separately as zips, and the instructions tell the agent which skill to load for each task.
 
 Copilot loads a skill only when the task needs it (progressive disclosure), so the agent can carry far more guidance than the 8,000-character instruction limit allows.
 
@@ -34,7 +36,7 @@ Copilot loads a skill only when the task needs it (progressive disclosure), so t
 
 ```
 agent/
-  instructions.md        → paste into Agent Builder "Instructions"
+  instructions.md        → the main agent - paste into Agent Builder "Instructions" (not a skill)
   agent-profile.md       → name, description, capabilities, conversation starters
 skills/<skill-name>/
   <NAME>-SKILL.md        → skill instructions (renamed to SKILL.md inside the zip at build time)
@@ -57,7 +59,7 @@ Prerequisites: a Microsoft 365 Copilot licence, and an admin who allows agent cr
    ```
 2. In Microsoft 365 Copilot open **Agents → Create agent → Configure**.
 3. **Name / Description**: copy from `agent/agent-profile.md`.
-4. **Instructions**: paste the full contents of `agent/instructions.md`.
+4. **Instructions**: paste the full contents of `agent/instructions.md` (this is the main agent, not a skill).
 5. **Skills → Add**: upload each of the 8 zips in `dist/` (upload the zip, not the `.md`).
 6. **Knowledge**: add the 4 URLs in Section A of `knowledge-sources.txt`. If your tenant disables web grounding, export the Section C pages to PDF and upload them (max 20 embedded files) or point to a SharePoint library.
 7. **Capabilities**: turn on **Code interpreter** (needed for the IOC script and for parsing CSV/JSON exports).
@@ -69,9 +71,9 @@ Prerequisites: a Microsoft 365 Copilot licence, and an admin who allows agent cr
 |---|---|---|
 | Agent name | 30 chars | 14 |
 | Agent description | 1,000 chars | ~620 |
-| Agent instructions | 8,000 chars | ~5,800 |
+| Agent instructions | 8,000 chars | ~6,100 |
 | Skills per agent | 8 | 8 |
-| `SKILL.md` instructions | < 20,000 chars | 5k-13k each |
+| `SKILL.md` instructions | < 20,000 chars | 6k-18k each |
 | Skill name / description | 1-64 lowercase-hyphen, matches folder / 1-1,024 chars | validated |
 | Files across all skills | 350 | 26 |
 | Directory depth / zip size / file size | 3 / 50 MB / 25 MB | validated |
@@ -83,8 +85,9 @@ Prerequisites: a Microsoft 365 Copilot licence, and an admin who allows agent cr
 Environment-specific values are written as `<PLACEHOLDERS>`, and the agent is told to flag them. Before rolling out:
 - **XSOAR**: replace custom field CLI names (`sourceip`, `username`, `hostname`, `filesha256`, ...) with yours (Settings → Objects setup → Incidents → Fields).
 - **Splunk**: set your index and sourcetype names (`<IDX_WIN>`, `<IDX_AZURE>`, ...) in `splunk-spl-investigation`.
-- **Escalation**: replace the default matrix and SLAs in `soc-reporting-escalation/references/escalation-matrix.md` with your runbook or client contract values.
-- **Severity**: map the threat-assessment scale to your client severity definitions.
+- **Escalation**: replace the default matrix and SLAs in `threat-assessment-reporting/references/escalation-matrix.md` with your runbook or client contract values.
+- **Severity**: map the threat-assessment-reporting scale to your client severity definitions.
+- **Researcher**: add your internal documentation locations to the "Internal sources" section of `skills/researcher/RESEARCHER-SKILL.md`.
 - **Knowledge**: add your runbooks, VIP/asset lists, VPN egress ranges and approved admin tools (Section D of `knowledge-sources.txt`). Keep each client's data in a separate agent or library.
 
 ## Responsible use

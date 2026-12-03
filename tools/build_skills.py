@@ -156,6 +156,11 @@ def main() -> int:
         return 0
 
     DIST.mkdir(exist_ok=True)
+    current = {f"{folder.name}.zip" for folder, _, _ in builds}
+    for stale in DIST.glob("*.zip"):
+        if stale.name not in current:
+            stale.unlink()
+            print(f"removed stale dist/{stale.name}")
     for folder, src, files in builds:
         out = DIST / f"{folder.name}.zip"
         with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:

@@ -1,6 +1,9 @@
 SOC L1 ANALYST AGENT - KNOWLEDGE SOURCES
 =========================================
 
+This full catalogue is also built into the "researcher" skill (skills/researcher/RESEARCHER-SKILL.md),
+so the agent can cite and point to these pages even when it cannot browse them.
+
 How Copilot uses these (Microsoft Learn, "Add knowledge sources to an agent in Agent Builder"):
   - Agent Builder accepts at most 4 public website URLs per agent.
   - Each URL may be at most 2 path levels deep (https://site.com/a/b), with no query strings and no file extension (.pdf/.html/.aspx).
