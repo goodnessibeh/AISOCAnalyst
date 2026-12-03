@@ -11,7 +11,7 @@ Tier-1 SOC assistant for alert triage and incident investigation across Cortex X
 ```
 
 ## Instructions (max 8,000 characters)
-Paste the full contents of `instructions.md`.
+Paste the full contents of `agent/instructions.md`.
 
 ## Skills (max 8)
 Upload each zip from `dist/` (built by `python3 tools/build_skills.py`):
